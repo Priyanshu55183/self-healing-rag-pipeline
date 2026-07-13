@@ -1,0 +1,62 @@
+Self-Healing RAG Pipeline: A Technical Overview
+
+What is RAG?
+Retrieval-Augmented Generation (RAG) is an AI architecture that enhances Large Language Model (LLM) responses by incorporating external knowledge. Instead of relying solely on training data, RAG systems retrieve relevant documents from a knowledge base and use them as context for generating more accurate answers.
+
+The RAG Process:
+1. A user asks a question
+2. The system searches a knowledge base (vector database) for relevant documents
+3. Retrieved documents are passed as context to the LLM
+4. The LLM generates an answer grounded in the retrieved information
+
+Why Standard RAG Fails:
+Standard RAG systems suffer from several critical issues:
+
+1. Retrieval Failures: The vector search may return irrelevant documents that don't match the user's query. This happens because short queries and long documents have different embedding characteristics (modality mismatch).
+
+2. Hallucinations: Even with correct context, LLMs may generate information not present in the source documents. This is called hallucination — the model "makes up" plausible-sounding but incorrect facts.
+
+3. Off-topic Answers: The generated answer may be factually correct but fail to address the user's actual question. This happens when the retrieval returns documents about a related but different topic.
+
+4. Silent Failures: Standard RAG systems have no mechanism to detect these errors. Wrong answers are delivered to users with the same confidence as correct ones.
+
+Self-Healing RAG Architecture:
+Self-Healing RAG addresses these failures by adding four healing layers:
+
+Layer 1 — Input Healing (Query Enhancement):
+Before retrieval, the system enhances the user's query using two techniques:
+- HyDE (Hypothetical Document Embeddings): Generates a hypothetical answer and uses it for retrieval, bridging the modality gap between short queries and long documents.
+- Query Decomposition: Breaks complex multi-part questions into simpler sub-queries, each getting its own retrieval pass.
+
+Layer 2 — Retrieval Healing (Corrective RAG / CRAG):
+After retrieval, each document is graded for relevance by an LLM:
+- Relevant documents are kept for generation
+- Irrelevant documents are filtered out
+- If too many documents are irrelevant, the system triggers a web search fallback to find better information
+
+Layer 3 — Precision Healing (Cross-Encoder Reranking):
+After filtering, remaining documents are reranked using a cross-encoder model that jointly analyzes query-document pairs for precise relevance scoring. Only the top-K most relevant documents are kept.
+
+Layer 4 — Output Healing (Hallucination Detection & Self-Correction):
+After generation, the answer goes through two checks:
+- Hallucination Check: Verifies that every claim in the answer is supported by the source documents
+- Answer Validation: Confirms the answer actually addresses the user's question
+If either check fails, the system regenerates the answer with corrective feedback, up to a maximum number of retries.
+
+Key Technologies:
+- LangChain: Framework for building LLM applications
+- LangGraph: Graph-based orchestration for stateful pipelines
+- Groq: Fast LLM inference provider using Llama 3 models
+- ChromaDB: Open-source vector database for document storage
+- Sentence Transformers: Models for embeddings and cross-encoder reranking
+- Tavily: LLM-optimized web search API for fallback retrieval
+- RAGAS: Evaluation framework for measuring RAG pipeline quality
+
+Evaluation Metrics:
+The pipeline is evaluated using RAGAS (Retrieval-Augmented Generation Assessment):
+- Faithfulness: Is the answer grounded in the retrieved context? (0.0 to 1.0)
+- Answer Relevancy: Does the answer address the user's question? (0.0 to 1.0)
+- Context Precision: How precise is the retrieved context? (0.0 to 1.0)
+- Context Recall: Does the context cover the required information? (0.0 to 1.0)
+
+A well-performing self-healing RAG system should achieve scores above 0.8 on all metrics.

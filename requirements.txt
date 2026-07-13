@@ -1,0 +1,49 @@
+# ============================================
+# Self-Healing RAG Pipeline — Dependencies
+# ============================================
+
+# --- Core LLM Framework ---
+langchain>=0.3.0
+langchain-groq>=0.2.0
+langchain-community>=0.3.0
+langchain-text-splitters>=0.3.0
+langgraph>=0.2.0
+
+# --- Embeddings & Vector Store ---
+chromadb>=0.5.0
+langchain-chroma>=0.2.0
+sentence-transformers>=3.0.0
+langchain-huggingface>=0.1.0
+
+# --- Document Processing ---
+pypdf>=4.0.0
+python-docx>=1.0.0
+unstructured>=0.15.0
+
+# --- Reranking ---
+# Uses sentence-transformers cross-encoder models
+
+# --- Web Search Fallback ---
+tavily-python>=0.4.0
+
+# --- LLM Provider ---
+groq>=0.9.0
+
+# --- Evaluation ---
+ragas>=0.2.0
+datasets>=2.0.0
+
+# --- UI & API ---
+streamlit>=1.38.0
+fastapi>=0.115.0
+uvicorn>=0.30.0
+
+# --- Utilities ---
+python-dotenv>=1.0.0
+pyyaml>=6.0.0
+pydantic>=2.0.0
+rich>=13.0.0
+
+# --- Testing ---
+pytest>=8.0.0
+pytest-asyncio>=0.23.0

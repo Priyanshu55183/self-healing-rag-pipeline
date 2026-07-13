@@ -1,0 +1,42 @@
+[
+    {
+        "question": "What is Retrieval-Augmented Generation (RAG)?",
+        "ground_truth": "Retrieval-Augmented Generation (RAG) is an AI architecture that combines information retrieval with language model generation. It retrieves relevant documents from a knowledge base and uses them as context for the LLM to generate more accurate, grounded responses."
+    },
+    {
+        "question": "What are the main causes of hallucination in LLMs?",
+        "ground_truth": "LLM hallucinations are primarily caused by training data biases, lack of real-time knowledge, over-reliance on pattern matching rather than factual reasoning, and the model's tendency to generate plausible-sounding but incorrect information when it lacks relevant context."
+    },
+    {
+        "question": "How does the self-healing mechanism detect hallucinations?",
+        "ground_truth": "The self-healing mechanism detects hallucinations by using an LLM-as-Judge approach, where a separate LLM call verifies that each factual claim in the generated answer can be traced back to and is supported by the source documents retrieved from the knowledge base."
+    },
+    {
+        "question": "What is Corrective RAG (CRAG)?",
+        "ground_truth": "Corrective RAG (CRAG) is a quality control layer in the RAG pipeline that evaluates retrieved documents for relevance before they are used for generation. If documents are deemed irrelevant, the system triggers fallback mechanisms such as web search or query rewriting."
+    },
+    {
+        "question": "What is HyDE and how does it improve retrieval?",
+        "ground_truth": "HyDE (Hypothetical Document Embeddings) is a technique where the LLM generates a hypothetical answer to the query, which is then embedded and used for similarity search instead of the original short query. This bridges the modality gap between short queries and long document chunks, improving retrieval quality."
+    },
+    {
+        "question": "How does cross-encoder reranking work?",
+        "ground_truth": "Cross-encoder reranking works by jointly encoding query-document pairs through a transformer model that processes both the query and document together. This produces much more accurate relevance scores than bi-encoder similarity search, which encodes queries and documents separately. The reranker filters out noise by keeping only the most relevant documents."
+    },
+    {
+        "question": "What happens when the pipeline detects an irrelevant answer?",
+        "ground_truth": "When the pipeline detects an irrelevant answer through answer validation, it triggers a query rewriting mechanism. The original query is reformulated using different terminology and then the entire retrieval-generation cycle is repeated with the improved query, up to a configurable maximum number of rewrites."
+    },
+    {
+        "question": "What is query decomposition and when is it used?",
+        "ground_truth": "Query decomposition is the process of breaking complex, multi-part questions into simpler, atomic sub-questions. It is used when the system detects that a question contains multiple parts, such as questions with 'and', 'versus', or multiple question marks. Each sub-question gets its own retrieval pass, and results are deduplicated."
+    },
+    {
+        "question": "What evaluation metrics does RAGAS provide for RAG systems?",
+        "ground_truth": "RAGAS provides four key evaluation metrics for RAG systems: Faithfulness (whether the answer is grounded in the context), Answer Relevancy (whether the answer addresses the question), Context Precision (how precise the retrieved context is), and Context Recall (whether the context covers the information needed)."
+    },
+    {
+        "question": "What is the maximum number of healing retries in the pipeline?",
+        "ground_truth": "The pipeline is configured with a maximum of 3 generation retries for hallucination healing and 2 maximum query rewrites for answer relevancy healing. If these limits are exhausted, the pipeline finalizes with the best available answer rather than continuing indefinitely."
+    }
+]
