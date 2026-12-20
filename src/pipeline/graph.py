@@ -283,17 +283,25 @@ class SelfHealingRAGPipeline:
 
         # Build result
         source_docs = state.reranked_documents or state.relevant_documents
+        source_scores = (
+            state.rerank_scores
+            if state.reranked_documents and len(state.rerank_scores) == len(state.reranked_documents)
+            else state.doc_relevance_scores
+        )
+        sources = []
+        for idx, doc in enumerate(source_docs):
+            score = source_scores[idx] if idx < len(source_scores) else None
+            sources.append({
+                "content": doc.page_content[:500],
+                "source": doc.metadata.get("source", "Unknown"),
+                "score": round(float(score), 4) if score is not None else None,
+            })
+
         result = {
             "answer": state.final_answer,
             "question": question,
             "total_time_ms": round(total_time, 2),
-            "sources": [
-                {
-                    "content": doc.page_content[:200],
-                    "source": doc.metadata.get("source", "Unknown"),
-                }
-                for doc in source_docs
-            ],
+            "sources": sources,
             "metrics": {
                 "docs_retrieved": len(state.retrieved_documents),
                 "docs_relevant": len(state.relevant_documents),

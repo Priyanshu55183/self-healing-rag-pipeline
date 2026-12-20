@@ -4,11 +4,13 @@ Self-Healing RAG Pipeline — FastAPI REST Endpoint.
 Provides a REST API for programmatic access to the pipeline.
 """
 
+import asyncio
 import sys
 from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException, UploadFile, File
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 # Add project root to path
@@ -26,6 +28,14 @@ app = FastAPI(
     title="Self-Healing RAG Pipeline API",
     description="An AI pipeline that checks its own answers and fixes mistakes automatically",
     version="1.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # Global instances
@@ -75,7 +85,7 @@ async def root():
 async def query(request: QueryRequest):
     """Ask a question to the self-healing RAG pipeline."""
     try:
-        result = pipeline.run(request.question)
+        result = await asyncio.to_thread(pipeline.run, request.question)
         return QueryResponse(
             answer=result["answer"],
             question=result["question"],
@@ -91,7 +101,9 @@ async def query(request: QueryRequest):
 async def ingest_text(request: IngestTextRequest):
     """Ingest raw text into the knowledge base."""
     try:
-        chunks = store_manager.ingest_text(request.text, source=request.source)
+        chunks = await asyncio.to_thread(
+            store_manager.ingest_text, request.text, source=request.source
+        )
         return IngestResponse(
             chunks_stored=chunks,
             message=f"Successfully ingested text into {chunks} chunks",
@@ -104,17 +116,17 @@ async def ingest_text(request: IngestTextRequest):
 async def ingest_file(file: UploadFile = File(...)):
     """Upload and ingest a document file."""
     try:
-        # Save temporarily
-        temp_path = PROJECT_ROOT / "data" / "raw" / file.filename
+        filename = Path(file.filename or "upload.txt").name
+        temp_path = PROJECT_ROOT / "data" / "raw" / filename
         temp_path.parent.mkdir(parents=True, exist_ok=True)
 
         content = await file.read()
         temp_path.write_bytes(content)
 
-        chunks = store_manager.ingest_file(str(temp_path))
+        chunks = await asyncio.to_thread(store_manager.ingest_file, str(temp_path))
         return IngestResponse(
             chunks_stored=chunks,
-            message=f"Successfully ingested {file.filename} into {chunks} chunks",
+            message=f"Successfully ingested {filename} into {chunks} chunks",
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -123,13 +135,13 @@ async def ingest_file(file: UploadFile = File(...)):
 @app.get("/stats")
 async def get_stats():
     """Get knowledge base statistics."""
-    return store_manager.get_stats()
+    return await asyncio.to_thread(store_manager.get_stats)
 
 
 @app.delete("/reset")
 async def reset_store():
     """Reset the entire knowledge base."""
-    store_manager.reset()
+    await asyncio.to_thread(store_manager.reset)
     return {"message": "Knowledge base reset successfully"}
 
 

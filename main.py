@@ -11,25 +11,13 @@ Usage:
     # Run evaluation
     python main.py evaluate
 
-    # Start Streamlit UI
-    python main.py ui
-
     # Start API server
     python main.py api
 """
 
 import argparse
-import io
 import sys
 from pathlib import Path
-
-# Fix Windows console encoding
-if sys.platform == "win32":
-    try:
-        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
-        sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
-    except Exception:
-        pass
 
 # Add project root to path
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -106,16 +94,6 @@ def cmd_evaluate(args):
     print(report)
 
 
-def cmd_ui(args):
-    """Start the Streamlit UI."""
-    import subprocess
-    subprocess.run(
-        [sys.executable, "-m", "streamlit", "run", "app/streamlit_app.py",
-         "--server.port", str(args.port)],
-        cwd=str(PROJECT_ROOT),
-    )
-
-
 def cmd_api(args):
     """Start the FastAPI server."""
     import uvicorn
@@ -142,10 +120,6 @@ def main():
     eval_parser = subparsers.add_parser("evaluate", help="Run RAGAS evaluation")
     eval_parser.add_argument("--dataset", type=str, default=None, help="Golden dataset path")
 
-    # UI command
-    ui_parser = subparsers.add_parser("ui", help="Start Streamlit UI")
-    ui_parser.add_argument("--port", type=int, default=8501, help="Port number")
-
     # API command
     api_parser = subparsers.add_parser("api", help="Start FastAPI server")
     api_parser.add_argument("--port", type=int, default=8000, help="Port number")
@@ -160,7 +134,6 @@ def main():
         "ingest": cmd_ingest,
         "query": cmd_query,
         "evaluate": cmd_evaluate,
-        "ui": cmd_ui,
         "api": cmd_api,
     }
 

@@ -5,16 +5,16 @@
 # LLM Configuration
 llm:
   provider: "groq"
-  model: "llama-3.3-70b-versatile"
+  model: "openai/gpt-oss-120b"
   temperature: 0.1
   max_tokens: 2048
 
 # Grading LLM (smaller/faster model for document grading & validation)
 grading_llm:
   provider: "groq"
-  model: "llama-3.1-8b-instant"
+  model: "openai/gpt-oss-20b"
   temperature: 0.0
-  max_tokens: 256
+  max_tokens: 1024
 
 # Embeddings Configuration
 embeddings:

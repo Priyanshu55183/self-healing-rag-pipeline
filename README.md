@@ -82,13 +82,10 @@ python main.py ingest --text "Your knowledge text here..."
 python main.py query "What is RAG and how does self-healing work?"
 ```
 
-### 5. Launch the UI
+### 5. Launch the API
 
 ```bash
-# Streamlit dashboard
-python main.py ui
-
-# Or FastAPI server
+# FastAPI server
 python main.py api
 ```
 
@@ -113,8 +110,7 @@ self-healing-rag-pipeline/
 │   ├── pipeline/              # LangGraph state machine
 │   └── utils/                 # Config, logging, metrics
 │
-├── app/                       # User interfaces
-│   ├── streamlit_app.py       # Streamlit dashboard
+├── app/                       # Application server
 │   └── api.py                 # FastAPI REST endpoint
 │
 ├── evaluation/                # RAGAS evaluation suite
@@ -139,7 +135,6 @@ self-healing-rag-pipeline/
 | **Reranker** | Cross-Encoder (ms-marco-MiniLM) |
 | **Web Search** | Tavily |
 | **Evaluation** | RAGAS |
-| **UI** | Streamlit |
 | **API** | FastAPI |
 
 ---

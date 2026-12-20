@@ -20,7 +20,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
 class LLMConfig(BaseModel):
     provider: str = "groq"
-    model: str = "llama-3.3-70b-versatile"
+    model: str = "openai/gpt-oss-120b"
     temperature: float = 0.1
     max_tokens: int = 2048
 
@@ -94,7 +94,7 @@ class PipelineConfig(BaseModel):
     llm: LLMConfig = Field(default_factory=LLMConfig)
     grading_llm: LLMConfig = Field(
         default_factory=lambda: LLMConfig(
-            model="llama-3.1-8b-instant", temperature=0.0, max_tokens=256
+            model="openai/gpt-oss-20b", temperature=0.0, max_tokens=1024
         )
     )
     embeddings: EmbeddingsConfig = Field(default_factory=EmbeddingsConfig)

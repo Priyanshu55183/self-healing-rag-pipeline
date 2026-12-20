@@ -3,7 +3,6 @@ Structured logging with Rich formatting.
 Windows-safe: uses UTF-8 encoding and strips emojis if needed.
 """
 
-import io
 import logging
 import os
 import sys
@@ -13,19 +12,10 @@ from rich.console import Console
 from rich.logging import RichHandler
 
 
-# Fix Windows console encoding - force UTF-8 to support unicode
+# Avoid replacing sys.stdout/sys.stderr at import time. Replacing pytest or
+# IDE-owned streams can close captured output and break test runners.
 if sys.platform == "win32":
-    # Set environment variable for child processes
     os.environ["PYTHONIOENCODING"] = "utf-8"
-    try:
-        sys.stdout = io.TextIOWrapper(
-            sys.stdout.buffer, encoding="utf-8", errors="replace"
-        )
-        sys.stderr = io.TextIOWrapper(
-            sys.stderr.buffer, encoding="utf-8", errors="replace"
-        )
-    except Exception:
-        pass  # Already wrapped or no buffer
 
 # Shared console (force_terminal avoids legacy Windows renderer that can't handle unicode)
 console = Console(force_terminal=True)
